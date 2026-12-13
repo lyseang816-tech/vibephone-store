@@ -1,0 +1,125 @@
+:root {
+    --bg-candy: #fff7fb;
+    --ink-dark: #181425;
+    --pink-pop: #ff3b8d;
+    --violet-pop: #7c3aed;
+    --cyan-pop: #06b6d4;
+    --lime-pop: #84cc16;
+    --amber-pop: #f59e0b;
+    --card-bg: #ffffff;
+    --border-soft: #f0e4f7;
+}
+
+body {
+    margin: 0;
+    font-family:
+        "Segoe UI",
+        system-ui,
+        -apple-system,
+        sans-serif;
+    background:
+        radial-gradient(circle at top right, #ffe4f1 0%, transparent 40%),
+        radial-gradient(circle at bottom left, #e0f7ff 0%, transparent 45%),
+        var(--bg-candy);
+    color: var(--ink-dark);
+}
+
+.genz-container {
+    max-width: 1120px;
+    margin: 32px auto;
+    padding: 0 16px;
+}
+
+.genz-card {
+    background: var(--card-bg);
+    border: 2px solid var(--border-soft);
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 12px 30px rgba(124, 58, 237, 0.08);
+    margin-bottom: 20px;
+}
+
+.genz-title {
+    font-weight: 800;
+    background: linear-gradient(
+        90deg,
+        var(--pink-pop),
+        var(--violet-pop),
+        var(--cyan-pop)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-top: 0;
+}
+
+.genz-btn {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 999px;
+    border: none;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var(--pink-pop), var(--violet-pop));
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.15s ease;
+}
+
+.genz-btn:hover {
+    transform: translateY(-2px);
+}
+
+.genz-btn-cyan {
+    background: linear-gradient(135deg, var(--cyan-pop), var(--violet-pop));
+}
+
+.genz-input,
+.genz-select,
+.genz-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 14px;
+    border-radius: 14px;
+    border: 2px solid #e7d8f3;
+    margin-top: 6px;
+    margin-bottom: 14px;
+    font-size: 14px;
+}
+
+.badge-vibe {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #f3e8ff;
+    color: var(--violet-pop);
+}
+
+.payment-box {
+    border: 2px solid #e7d8f3;
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+    background: #fcf9ff;
+}
+
+.khqr-preview {
+    max-width: 220px;
+    border-radius: 16px;
+    border: 2px solid var(--cyan-pop);
+    margin-top: 10px;
+}
+
+.genz-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.genz-table th,
+.genz-table td {
+    padding: 12px;
+    border-bottom: 1px solid #f0e4f7;
+    text-align: left;
+}
