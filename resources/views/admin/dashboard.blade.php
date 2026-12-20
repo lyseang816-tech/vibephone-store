@@ -1,51 +1,81 @@
 @extends('layout', ['title' => 'Admin Dashboard - PhoneStore'])
 
 @section('content')
-<div class="genz-card">
-    <span class="badge-vibe">ADMIN DASHBOARD 📊</span>
-    <h1 class="genz-title">Admin Menu</h1>
-    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
-        <a href="{{ route('admin.products.index') }}" class="genz-btn">Products</a>
-        <a href="{{ route('admin.categories.index') }}" class="genz-btn">Categories</a>
-        <a href="{{ route('admin.orders.index') }}" class="genz-btn">Orders</a>
-        <a href="{{ route('admin.customers.index') }}" class="genz-btn">Customers</a>
-        <a href="{{ route('admin.payments.index') }}" class="genz-btn">Payments</a>
-        <a href="{{ route('admin.reports.index') }}" class="genz-btn genz-btn-cyan">Sales Report</a>
-    </div>
-</div>
+@php
+    $statsData = $stats ?? [];
+    $lowStockItems = $lowStockProducts ?? collect();
+@endphp
 
-<div class="genz-card">
-    <p><strong>Total Sales:</strong> ${{ number_format($stats['total_sales'], 2) }}</p>
-    <p><strong>Pending Orders:</strong> {{ $stats['pending_orders'] }} | <strong>Pending Payments:</strong> {{ $stats['pending_payments'] }}</p>
-    <p><strong>Orders:</strong> {{ $stats['orders_count'] }} | <strong>Customers:</strong> {{ $stats['customers_count'] }}</p>
-    <p><strong>Products:</strong> {{ $stats['products_count'] }} | <strong>Categories:</strong> {{ $stats['categories_count'] }} | <strong>Low Stock (≤5):</strong> {{ $stats['low_stock_count'] }}</p>
-</div>
-
-<div class="genz-card">
-    <h3 style="margin-top:0;">Low Stock Alert (≤5)</h3>
-    @if($lowStockProducts->isEmpty())
-        <p style="margin:0;">All products have more than 5 units in stock.</p>
-    @else
-        <div style="overflow-x:auto;">
-            <table style="width:100%; border-collapse:collapse; text-align:left;">
-                <thead>
-                    <tr style="border-bottom:2px solid rgba(0,0,0,0.1);">
-                        <th style="padding:8px;">Product</th>
-                        <th style="padding:8px;">Category</th>
-                        <th style="padding:8px;">Stock</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($lowStockProducts as $item)
-                        <tr style="border-bottom:1px solid rgba(0,0,0,0.08);">
-                            <td style="padding:8px;">{{ $item->name }}</td>
-                            <td style="padding:8px;">{{ $item->category->name ?? 'N/A' }}</td>
-                            <td style="padding:8px;"><strong style="color:#dc2626;">{{ $item->stock }}</strong></td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+<div class="admin-card">
+    <div class="admin-header">
+        <div>
+            <span class="product-badge">ADMIN DASHBOARD 📊</span>
+            <h1 class="admin-title">Admin Menu</h1>
         </div>
-    @endif
+    </div>
+
+    <div class="admin-nav-pills">
+        <a href="{{ route('admin.products.index') }}" class="admin-pill">Products</a>
+        <a href="{{ route('admin.categories.index') }}" class="admin-pill">Categories</a>
+        <a href="{{ route('admin.orders.index') }}" class="admin-pill">Orders</a>
+        <a href="{{ route('admin.customers.index') }}" class="admin-pill">Customers</a>
+        <a href="{{ route('admin.payments.index') }}" class="admin-pill">Payments</a>
+        <a href="{{ route('admin.reports.index') }}" class="btn-outline-blue" style="padding:7px 14px; font-size:13.5px;">Sales Report</a>
+    </div>
+
+    <div class="admin-stats">
+        <div class="admin-stat-box">
+            <div class="admin-stat-label">Total Sales</div>
+            <div class="admin-stat-value">${{ number_format((float) ($statsData['total_sales'] ?? 0), 2) }}</div>
+        </div>
+        <div class="admin-stat-box">
+            <div class="admin-stat-label">Pending Orders</div>
+            <div class="admin-stat-value">{{ $statsData['pending_orders'] ?? 0 }}</div>
+        </div>
+        <div class="admin-stat-box">
+            <div class="admin-stat-label">Pending Payments</div>
+            <div class="admin-stat-value">{{ $statsData['pending_payments'] ?? 0 }}</div>
+        </div>
+        <div class="admin-stat-box">
+            <div class="admin-stat-label">Orders / Customers</div>
+            <div class="admin-stat-value">{{ $statsData['orders_count'] ?? 0 }} / {{ $statsData['customers_count'] ?? 0 }}</div>
+        </div>
+        <div class="admin-stat-box">
+            <div class="admin-stat-label">Products / Categories</div>
+            <div class="admin-stat-value">{{ $statsData['products_count'] ?? 0 }} / {{ $statsData['categories_count'] ?? 0 }}</div>
+        </div>
+        <div class="admin-stat-box">
+            <div class="admin-stat-label">Low Stock (&le;5)</div>
+            <div class="admin-stat-value">{{ $statsData['low_stock_count'] ?? 0 }}</div>
+        </div>
+    </div>
+
+    <div class="admin-stat-box">
+        <strong>Low Stock Alert (&le;5)</strong>
+        @if($lowStockItems->isEmpty())
+            <p style="margin:6px 0 0; color:var(--slate-500);">All products have more than 5 units in stock.</p>
+        @else
+            <div class="cart-table-wrap" style="margin-top:10px;">
+                <table class="cart-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($lowStockItems as $item)
+                            <tr>
+                                <td><strong>{{ $item->name }}</strong></td>
+                                <td>{{ $item->category->name ?? 'N/A' }}</td>
+                                <td><strong style="color:#dc2626;">{{ $item->stock }}</strong></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
 </div>
 @endsection

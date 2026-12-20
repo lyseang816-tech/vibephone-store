@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class StockController extends Controller
 {
@@ -21,8 +25,9 @@ class StockController extends Controller
         }
 
         $products = $query->orderBy('stock')->get();
+        $categories = Category::orderBy('name')->get();
 
-        return view('admin.stock', compact('products'));
+        return view('admin.stock', compact('products', 'categories'));
     }
 
     public function update(Request $request, Product $product)
@@ -31,8 +36,27 @@ class StockController extends Controller
             'stock' => 'required|integer|min:0',
         ]);
 
-        $product->update(['stock' => $validated['stock']]);
+        $updatedProduct = DB::transaction(function () use ($product, $validated) {
+            $lockedProduct = Product::lockForUpdate()->findOrFail($product->id);
+            $oldStock = $lockedProduct->stock;
+            $newStock = (int) $validated['stock'];
 
-        return back()->with('success', "បានធ្វើបច្ចុប្បន្នភាពស្តុកសម្រាប់ {$product->name} ទៅជា {$validated['stock']}!");
+            $lockedProduct->update(['stock' => $newStock]);
+
+            Log::info('admin.stock.updated', [
+                'product_id'   => $lockedProduct->id,
+                'product_name' => $lockedProduct->name,
+                'admin_id'     => Auth::id(),
+                'from'         => $oldStock,
+                'to'           => $newStock,
+            ]);
+
+            return $lockedProduct;
+        });
+
+        return back()->with(
+            'success',
+            "បានធ្វើបច្ចុប្បន្នភាពស្តុកសម្រាប់ {$updatedProduct->name} ទៅជា {$updatedProduct->stock}!"
+        );
     }
 }

@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 class PaymentController extends Controller
@@ -37,13 +39,22 @@ class PaymentController extends Controller
 
     public function verify(Payment $payment)
     {
-        DB::transaction(function () use ($payment) {
-            $payment->update([
+        $alreadyPaid = false;
+
+        DB::transaction(function () use ($payment, &$alreadyPaid) {
+            $lockedPayment = Payment::with('order')->lockForUpdate()->findOrFail($payment->id);
+
+            if ($lockedPayment->payment_status === 'paid') {
+                $alreadyPaid = true;
+                return;
+            }
+
+            $lockedPayment->update([
                 'payment_status' => 'paid',
-                'paid_at'        => $payment->paid_at ?? now(),
+                'paid_at'        => $lockedPayment->paid_at ?? now(),
             ]);
 
-            $order = $payment->order;
+            $order = $lockedPayment->order;
             if ($order) {
                 $orderUpdates = [];
 
@@ -69,7 +80,19 @@ class PaymentController extends Controller
                     $order->update($orderUpdates);
                 }
             }
+
+            Log::info('admin.payment.verified', [
+                'payment_id' => $lockedPayment->id,
+                'order_id'   => $lockedPayment->order_id,
+                'admin_id'   => Auth::id(),
+                'method'     => $lockedPayment->payment_method,
+                'amount'     => $lockedPayment->amount,
+            ]);
         });
+
+        if ($alreadyPaid) {
+            return back()->with('success', "Payment #{$payment->id} was already verified.");
+        }
 
         return back()->with('success', "Payment #{$payment->id} verified.");
     }

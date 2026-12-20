@@ -9,6 +9,7 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class CheckoutController extends Controller
@@ -41,12 +42,24 @@ class CheckoutController extends Controller
 
         $order = DB::transaction(function () use ($validated, $cart) {
             $total = 0;
+            $lockedItems = [];
+
             foreach ($cart as $item) {
+                $qty = (int) $item['quantity'];
                 $product = Product::lockForUpdate()->findOrFail($item['id']);
-                if ($product->stock < $item['quantity']) {
+
+                if ($product->stock < $qty) {
                     abort(422, "ស្តុកមិនគ្រប់គ្រាន់សម្រាប់ {$product->name}");
                 }
-                $total += (float) $product->price * (int) $item['quantity'];
+
+                $price = (float) $product->price;
+                $total += $price * $qty;
+
+                $lockedItems[] = [
+                    'product' => $product,
+                    'qty'     => $qty,
+                    'price'   => $price,
+                ];
             }
 
             $order = Order::create([
@@ -59,10 +72,10 @@ class CheckoutController extends Controller
                 'status'        => 'Pending',
             ]);
 
-            foreach ($cart as $item) {
-                $product = Product::findOrFail($item['id']);
-                $qty = (int) $item['quantity'];
-                $price = (float) $product->price;
+            foreach ($lockedItems as $entry) {
+                $product = $entry['product'];
+                $qty = $entry['qty'];
+                $price = $entry['price'];
 
                 OrderItem::create([
                     'order_id'   => $order->id,
@@ -89,6 +102,14 @@ class CheckoutController extends Controller
                 'amount'                => $total,
                 'transaction_reference' => $reference,
                 'paid_at'               => null,
+            ]);
+
+            Log::info('order.placed', [
+                'order_id'       => $order->id,
+                'order_number'   => $order->order_number,
+                'user_id'        => Auth::id(),
+                'payment_method' => $method,
+                'total_amount'   => $total,
             ]);
 
             return $order;

@@ -1,51 +1,98 @@
-@extends('layout', ['title' => 'Admin Products - VibePhone'])
+@extends('layout', ['title' => 'Manage Products - PhoneStore'])
 
 @section('content')
-<div class="genz-card">
-    <h1 class="genz-title">Manage Products 📱</h1>
-    <form action="{{ route('admin.products.store') }}" method="POST">
+<div class="admin-card" style="margin-bottom:20px;">
+    <div class="admin-header">
+        <div>
+            <span class="product-badge">ADMIN CATALOG 📱</span>
+            <h1 class="admin-title">Manage Products</h1>
+        </div>
+        <a href="{{ route('admin.stock.index') }}" class="btn-outline-blue">&larr; Back to Stock</a>
+    </div>
+
+    @if(session('success'))
+        <div class="admin-stat-box" style="margin-bottom:16px; border-color:#86efac; background:#f0fdf4;">
+            <strong style="color:#166534;">{{ session('success') }}</strong>
+        </div>
+    @endif
+
+    <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
-        <label>Category</label>
-        <select name="category_id" class="genz-input" required>
-            @foreach($categories as $category)
-                <option value="{{ $category->id }}">{{ $category->name }}</option>
-            @endforeach
-        </select>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+            <div class="checkout-field" style="margin-bottom:0;">
+                <label for="category_id">Category</label>
+                <select id="category_id" name="category_id" class="checkout-input" required>
+                    @foreach($categories as $category)
+                        <option value="{{ $category->id }}">{{ $category->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="checkout-field" style="margin-bottom:0;">
+                <label for="name">Phone Name</label>
+                <input id="name" type="text" name="name" class="checkout-input" placeholder="e.g. iPhone 17 Air" required>
+            </div>
+            <div class="checkout-field" style="margin-bottom:0;">
+                <label for="price">Price ($)</label>
+                <input id="price" type="number" step="0.01" min="0" name="price" class="checkout-input" required>
+            </div>
+            <div class="checkout-field" style="margin-bottom:0;">
+                <label for="stock">Stock</label>
+                <input id="stock" type="number" min="0" name="stock" class="checkout-input" value="10" required>
+            </div>
+            <div class="checkout-field" style="margin-bottom:0;">
+                <label for="status">Status</label>
+                <select id="status" name="status" class="checkout-input">
+                    <option value="active">active (Show on Home)</option>
+                    <option value="inactive">inactive</option>
+                </select>
+            </div>
+            <div class="checkout-field" style="margin-bottom:0;">
+                <label for="image">Product Image</label>
+                <input id="image" type="file" name="image" accept="image/*" class="checkout-input">
+            </div>
+        </div>
 
-        <label>Name</label>
-        <input type="text" name="name" class="genz-input" required>
+        <div class="checkout-field" style="margin-top:12px;">
+            <label for="description">Description / Details</label>
+            <textarea id="description" name="description" rows="2" class="checkout-input"></textarea>
+        </div>
 
-        <label>Price ($)</label>
-        <input type="number" step="0.01" name="price" class="genz-input" required>
-
-        <label>Stock</label>
-        <input type="number" name="stock" class="genz-input" value="10" required>
-
-        <label>Status</label>
-        <select name="status" class="genz-input">
-            <option value="active">active</option>
-            <option value="inactive">inactive</option>
-        </select>
-
-        <label>Description</label>
-        <textarea name="description" rows="2" class="genz-textarea"></textarea>
-
-        <button type="submit" class="genz-btn">Add Product</button>
+        <button type="submit" class="btn-primary-navy">Add Product</button>
     </form>
 </div>
 
-<div class="genz-card">
-    @foreach($products as $product)
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-top:1px solid rgba(0,0,0,0.08);">
-            <div>
-                <strong>{{ $product->name }}</strong> ({{ $product->category->name ?? '-' }}) — ${{ number_format($product->price, 2) }} | Stock: {{ $product->stock }}
-            </div>
-            <form action="{{ route('admin.products.destroy', $product->id) }}" method="POST">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="genz-btn" style="padding:6px 12px;">Delete</button>
-            </form>
-        </div>
-    @endforeach
+<div class="admin-card">
+    <div class="cart-table-wrap">
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($products as $product)
+                    <tr>
+                        <td><strong>{{ $product->name }}</strong></td>
+                        <td>{{ $product->category->name ?? '-' }}</td>
+                        <td>${{ number_format($product->price, 2) }}</td>
+                        <td>{{ $product->stock }}</td>
+                        <td><span class="product-badge">{{ $product->status ?? 'active' }}</span></td>
+                        <td>
+                            <form action="{{ route('admin.products.destroy', $product->id) }}" method="POST" class="admin-inline-form">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-outline-blue" style="padding:6px 12px; font-size:13px;">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
 </div>
 @endsection

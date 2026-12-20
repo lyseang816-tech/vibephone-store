@@ -1,25 +1,45 @@
-@extends('layout', ['title' => 'Admin Categories - VibePhone'])
+@extends('layout', ['title' => 'Admin Categories - PhoneStore'])
 
 @section('content')
-<div class="genz-card">
-    <h1 class="genz-title">Manage Categories 🗂️</h1>
-    <form action="{{ route('admin.categories.store') }}" method="POST" style="display:flex; gap:10px; align-items:center;">
+<div class="admin-card">
+    <div class="admin-header">
+        <div>
+            <span class="product-badge">ADMIN CATEGORIES 🗂️</span>
+            <h1 class="admin-title">Manage Categories</h1>
+        </div>
+    </div>
+
+    <form action="{{ route('admin.categories.store') }}" method="POST" class="admin-filter-bar">
         @csrf
-        <input type="text" name="name" class="genz-input" placeholder="New category name" required style="margin:0;">
-        <button type="submit" class="genz-btn">Add</button>
+        <input type="text" name="name" class="admin-select" style="min-width:240px;" placeholder="New category name" required>
+        <button type="submit" class="btn-primary-navy" style="padding:8px 16px; font-size:13.5px;">Add</button>
     </form>
 
-    <ul style="margin-top:16px;">
-        @foreach($categories as $category)
-            <li style="margin-bottom:8px;">
-                {{ $category->name }} ({{ $category->products_count }} phones)
-                <form action="{{ route('admin.categories.destroy', $category->id) }}" method="POST" style="display:inline;">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="genz-btn" style="padding:4px 10px;">Delete</button>
-                </form>
-            </li>
-        @endforeach
-    </ul>
+    <div class="cart-table-wrap">
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Phones</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($categories as $category)
+                    <tr>
+                        <td><strong>{{ $category->name }}</strong></td>
+                        <td>{{ $category->products_count }}</td>
+                        <td>
+                            <form action="{{ route('admin.categories.destroy', $category->id) }}" method="POST" class="admin-inline-form">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-outline-blue" style="padding:6px 12px; font-size:13px;">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
 </div>
 @endsection

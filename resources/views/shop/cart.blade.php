@@ -1,52 +1,62 @@
-@extends('layout', ['title' => 'Shopping Cart - VibePhone'])
+@extends('layout', ['title' => 'Shopping Cart - PhoneStore'])
 
 @section('content')
-<div class="genz-card">
-    <span class="badge-vibe">SHOPPING CART 🛒</span>
-    <h1 class="genz-title">Your Cart</h1>
+<div class="cart-card">
+    <span class="product-badge">SHOPPING CART 🛒</span>
+    <h1 class="cart-title" style="margin-top: 10px;">Your Cart</h1>
 
     @if(empty($cart))
-        <p>កន្ត្រករបស់អ្នកទទេ។ <a href="{{ route('products.index') }}" class="genz-btn">Browse Phones</a></p>
+        <p style="color: var(--slate-500); margin: 0 0 16px;">កន្ត្រករបស់អ្នកទទេ។</p>
+        <a href="{{ route('products.index') }}" class="btn-primary-navy">Browse Phones</a>
     @else
-        <table class="genz-table">
-            <thead>
-                <tr>
-                    <th>Phone</th>
-                    <th>Price</th>
-                    <th>Quantity</th>
-                    <th>Subtotal</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($cart as $id => $item)
+        <div class="cart-table-wrap">
+            <table class="cart-table">
+                <thead>
                     <tr>
-                        <td><strong>{{ $item['name'] }}</strong></td>
-                        <td>${{ number_format($item['price'], 2) }}</td>
-                        <td>
-                            <form action="{{ route('cart.update', $id) }}" method="POST" style="display:inline-flex; gap:6px;">
-                                @csrf
-                                @method('PATCH')
-                                <input type="number" name="quantity" min="1" value="{{ $item['quantity'] }}" class="genz-input" style="width:75px; margin:0; padding:6px 10px;">
-                                <button type="submit" class="genz-btn genz-btn-cyan" style="padding:6px 12px;">Update</button>
-                            </form>
-                        </td>
-                        <td>${{ number_format($item['price'] * $item['quantity'], 2) }}</td>
-                        <td>
-                            <form action="{{ route('cart.remove', $id) }}" method="POST">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="genz-btn" style="padding:6px 12px;">Remove</button>
-                            </form>
-                        </td>
+                        <th>Phone</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                        <th>Action</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach($cart as $id => $item)
+                        <tr>
+                            <td><strong>{{ $item['name'] }}</strong></td>
+                            <td>${{ number_format($item['price'], 2) }}</td>
+                            <td>
+                                <form action="{{ route('cart.update', $id) }}" method="POST" class="cart-qty-form">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input
+                                        type="number"
+                                        name="quantity"
+                                        min="1"
+                                        value="{{ $item['quantity'] }}"
+                                        class="cart-qty-input"
+                                        aria-label="Quantity"
+                                    >
+                                    <button type="submit" class="btn-secondary-soft">Update</button>
+                                </form>
+                            </td>
+                            <td>${{ number_format($item['price'] * $item['quantity'], 2) }}</td>
+                            <td>
+                                <form action="{{ route('cart.remove', $id) }}" method="POST" style="margin:0;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn-danger-soft">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
 
-        <div style="margin-top:20px; display:flex; justify-content:space-between; align-items:center;">
-            <h3>Total: ${{ number_format($total, 2) }}</h3>
-            <a href="{{ route('checkout.show') }}" class="genz-btn">Proceed to Checkout →</a>
+        <div class="cart-summary">
+            <h3 class="cart-total" style="margin:0;">Total: ${{ number_format($total, 2) }}</h3>
+            <a href="{{ route('checkout.show') }}" class="btn-primary-navy">Proceed to Checkout &rarr;</a>
         </div>
     @endif
 </div>

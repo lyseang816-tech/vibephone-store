@@ -1,22 +1,52 @@
-@extends('layout', ['title' => 'Admin Orders - VibePhone'])
+@extends('layout', ['title' => 'Admin Orders - PhoneStore'])
 
 @section('content')
-<div class="genz-card">
-    <h1 class="genz-title">All Orders 📦</h1>
-    @foreach($orders as $order)
-        <div style="padding:10px 0; border-top:1px solid rgba(0,0,0,0.08);">
-            <strong>{{ $order->order_number }}</strong> — {{ $order->customer_name }} — ${{ number_format($order->total_amount, 2) }} — <em>{{ $order->status }}</em>
-            <form action="{{ route('admin.orders.status', $order->id) }}" method="POST" style="display:inline-flex; gap:8px; margin-left:10px;">
-                @csrf
-                @method('PATCH')
-                <select name="status" class="genz-input" style="margin:0; padding:5px 8px;">
-                    @foreach($statuses as $status)
-                        <option value="{{ $status }}" @selected($order->status === $status)>{{ $status }}</option>
-                    @endforeach
-                </select>
-                <button type="submit" class="genz-btn" style="padding:6px 12px;">Save</button>
-            </form>
+<div class="admin-card">
+    <div class="admin-header">
+        <div>
+            <span class="product-badge">ADMIN ORDERS 📦</span>
+            <h1 class="admin-title">All Orders</h1>
         </div>
-    @endforeach
+    </div>
+
+    <div class="cart-table-wrap">
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Update Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($orders as $order)
+                    <tr>
+                        <td><strong>{{ $order->order_number }}</strong></td>
+                        <td>{{ $order->customer_name }}</td>
+                        <td>${{ number_format($order->total_amount, 2) }}</td>
+                        <td><span class="product-badge">{{ $order->status }}</span></td>
+                        <td>
+                            <form action="{{ route('admin.orders.status', $order->id) }}" method="POST" class="admin-inline-form">
+                                @csrf
+                                @method('PATCH')
+                                <select name="status" class="admin-select">
+                                    @foreach($statuses as $status)
+                                        <option value="{{ $status }}" @selected($order->status === $status)>{{ $status }}</option>
+                                    @endforeach
+                                </select>
+                                <button type="submit" class="btn-primary-navy" style="padding:7px 14px; font-size:13px;">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" style="color:var(--slate-500);">No orders found.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </div>
 @endsection

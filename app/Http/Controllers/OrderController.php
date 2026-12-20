@@ -96,4 +96,19 @@ class OrderController extends Controller
 
         return back()->with('success', 'Order marked as Paid.');
     }
+   public function show(Order $order)
+{
+    $user = auth()->user();
+
+    $isOwner = (int) $order->user_id === (int) $user->id;
+    $isStaffOrAdmin = in_array($user->role ?? null, ['admin', 'staff'], true);
+
+    abort_unless($isOwner || $isStaffOrAdmin, 403);
+
+    $order->load(['items.product', 'payment']);
+
+    $steps = ['Pending', 'Confirmed', 'Packing', 'Shipping', 'Delivered'];
+
+    return view('shop.order_detail', compact('order', 'steps'));
+}
 }
